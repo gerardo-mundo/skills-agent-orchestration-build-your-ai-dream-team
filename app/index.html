@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A contributor-friendly overview of active Project Pulse work.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Team visibility</p>
+        <h1 class="dashboard-title">Project Pulse</h1>
+        <p class="dashboard-intro">
+          See what contributors are moving forward, where support is needed, and
+          which priorities deserve attention next.
+        </p>
+      </header>
+
+      <section class="project-region" aria-labelledby="project-region-heading">
+        <h2 class="project-region__heading" id="project-region-heading">Current projects</h2>
+        <div id="project-grid" class="project-grid" aria-live="polite">
+          <p class="empty-state">Loading project updates…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (async function loadProjects() {
+        const grid = document.getElementById("project-grid");
+        const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+        function showMessage(className, message, isError) {
+          grid.replaceChildren();
+          const element = document.createElement("p");
+          element.className = className;
+          if (isError) {
+            element.setAttribute("role", "alert");
+          }
+          element.textContent = message;
+          grid.appendChild(element);
+        }
+
+        function createMetaRow(label, value, badgeClass, dataAttribute, dataValue) {
+          const row = document.createElement("div");
+          row.className = "project-card__meta-row";
+          const term = document.createElement("dt");
+          term.textContent = label;
+          const description = document.createElement("dd");
+          if (badgeClass) {
+            const badge = document.createElement("span");
+            badge.className = badgeClass;
+            badge.dataset[dataAttribute] = dataValue;
+            badge.textContent = value;
+            description.appendChild(badge);
+          } else {
+            description.textContent = value;
+          }
+          row.append(term, description);
+          return row;
+        }
+
+        function createCard(project) {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const header = document.createElement("header");
+          header.className = "project-card__header";
+          const title = document.createElement("h3");
+          title.className = "project-card__title";
+          title.textContent = project.name;
+          const status = document.createElement("span");
+          status.className = "status-badge";
+          status.dataset.status = project.status.toLowerCase().replace(/\s+/g, "-");
+          status.textContent = project.status;
+          header.append(title, status);
+
+          const summary = document.createElement("p");
+          summary.className = "project-card__summary";
+          summary.textContent = `${project.owner} is leading this ${project.status.toLowerCase()} initiative.`;
+
+          const meta = document.createElement("dl");
+          meta.className = "project-card__meta";
+          meta.append(
+            createMetaRow("Owner", project.owner),
+            createMetaRow("Recent activity", project.recentActivity),
+            createMetaRow("Priority", project.priority, "priority-badge", "priority", project.priority.toLowerCase())
+          );
+          card.append(header, summary, meta);
+          return card;
+        }
+
+        try {
+          const response = await fetch("project-data.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("The project data must contain a projects array.");
+          }
+          if (data.projects.length === 0) {
+            showMessage("empty-state", "No projects are currently available.");
+            return;
+          }
+          const invalidProject = data.projects.find((project) =>
+            !project || requiredFields.some((field) =>
+              typeof project[field] !== "string" || project[field].trim() === "")
+          );
+          if (invalidProject) {
+            throw new Error("One or more projects are missing required details.");
+          }
+          grid.replaceChildren(...data.projects.map(createCard));
+        } catch (error) {
+          showMessage("error-state", `Unable to load project updates. ${error.message}`, true);
+        }
+      }());
+    </script>
+  </body>
+</html>

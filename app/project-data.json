@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor onboarding refresh",
+      "owner": "Maya Chen",
+      "status": "active",
+      "recentActivity": "Drafted the updated first-week checklist",
+      "priority": "high"
+    },
+    {
+      "name": "API documentation migration",
+      "owner": "Jordan Ellis",
+      "status": "at-risk",
+      "recentActivity": "Blocked on examples for the authentication guide",
+      "priority": "high"
+    },
+    {
+      "name": "Community office hours",
+      "owner": "Sam Rivera",
+      "status": "paused",
+      "recentActivity": "Scheduling resumes after the holiday break",
+      "priority": "medium"
+    },
+    {
+      "name": "Accessibility audit follow-up",
+      "owner": "Priya Nair",
+      "status": "complete",
+      "recentActivity": "Verified keyboard navigation fixes in the latest release",
+      "priority": "low"
+    }
+  ]
+}
